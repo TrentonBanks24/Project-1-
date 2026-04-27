@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Who Tells the Story — New Edition & the Politics of Black Narrative</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400;1,9..144,500&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+/* ── RESET ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: #F7F4EF; color: #1A1714; font-family: 'Outfit', sans-serif; overflow-x: hidden; line-height: 1.6; }
+
+/* ── TOKENS ── */
+:root {
+  --bg:       #F7F4EF;
+  --bg2:      #F0EDE7;
+  --bg3:      #E8E4DC;
+  --white:    #FDFCFA;
+  --ink:      #1A1714;
+  --ink2:     #2E2B27;
+  --muted:    #7A7268;
+  --faint:    #C8C3BA;
+  --rule:     #DDD9D2;
+
+  --terracotta: #B85C38;
+  --terra-dim:  #8A4028;
+  --terra-pale: #F2E8E3;
+  --terra-mid:  rgba(184,92,56,0.12);
+
+  --navy:    #1E3A5F;
+  --navy2:   #2C5282;
+  --navy-pale: #E8EFF7;
+
+  --sage:    #4A6741;
+  --sage2:   #6A9460;
+  --sage-pale: #EBF2E8;
+
+  --serif:  'Fraunces', Georgia, serif;
+  --body:   'Outfit', sans-serif;
+  --mono:   'JetBrains Mono', monospace;
+  --ease:   cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--faint); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+/* ── CURSOR ── */
+body { cursor: none; }
+#cur {
+  position: fixed; width: 9px; height: 9px;
+  background: var(--terracotta); border-radius: 50%;
+  pointer-events: none; z-index: 99999;
+  transform: translate(-50%,-50%);
+  transition: width .15s var(--ease), height .15s var(--ease), opacity .15s;
+}
+#cur.big { width: 36px; height: 36px; background: transparent; border: 1.5px solid var(--terracotta); opacity: .6; }
+
+/* ── PROGRESS ── */
+#prog { position: fixed; top: 0; left: 0; height: 2px; background: var(--terracotta); z-index: 9000; width: 0%; transition: width .08s linear; }
+
+/* ── LOADER ── */
+#ldr {
+  position: fixed; inset: 0; background: var(--ink); z-index: 8000;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+  transition: opacity .7s var(--ease);
+}
+#ldr.out { opacity: 0; pointer-events: none; }
+.ldr-t { font-family: var(--serif); font-weight: 300; font-style: italic; font-size: clamp(36px, 6vw, 72px); color: #F7F4EF; letter-spacing: -1px; text-align: center; line-height: 1.05; }
+.ldr-t span { color: var(--terracotta); font-style: normal; }
+.ldr-line { width: 48px; height: 1px; background: rgba(247,244,239,0.2); }
+.ldr-s { font-family: var(--mono); font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: rgba(247,244,239,0.3); animation: fade 1.4s ease-in-out infinite alternate; }
+@keyframes fade { to { opacity: .3; } }
+
+/* ── NAV ── */
+#nav {
+  position: fixed; left: 0; top: 0; bottom: 0; width: 236px;
+  background: var(--white); border-right: 1px solid var(--rule);
+  display: flex; flex-direction: column;
+  z-index: 400; padding: 36px 0 28px;
+  transition: transform .35s var(--ease);
+}
+.nav-brand { padding: 0 28px 28px; border-bottom: 1px solid var(--rule); margin-bottom: 20px; }
+.nav-brand-title { font-family: var(--serif); font-weight: 400; font-style: italic; font-size: 16px; color: var(--ink); line-height: 1.25; margin-bottom: 4px; }
+.nav-brand-sub { font-family: var(--mono); font-size: 8px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+.nav-scroll { flex: 1; overflow-y: auto; padding: 0 12px; scrollbar-width: none; }
+.nav-scroll::-webkit-scrollbar { display: none; }
+.nav-group-label { font-family: var(--mono); font-size: 8px; letter-spacing: 3px; text-transform: uppercase; color: var(--faint); padding: 14px 16px 6px; }
+.nav-link {
+  display: flex; align-items: center; gap: 10px; padding: 8px 16px;
+  font-family: var(--body); font-size: 12px; font-weight: 400; color: var(--muted);
+  text-decoration: none; border-radius: 4px; cursor: none;
+  transition: background .15s, color .15s;
+  border-left: 2px solid transparent; margin-left: -2px;
+}
+.nav-link:hover { color: var(--ink); background: var(--bg); }
+.nav-link.on { color: var(--terracotta); border-left-color: var(--terracotta); background: var(--terra-mid); font-weight: 500; }
+.nav-n { font-family: var(--mono); font-size: 9px; color: var(--faint); width: 18px; flex-shrink: 0; }
+.nav-link.on .nav-n { color: var(--terra-dim); }
+.nav-foot { padding: 20px 28px 0; border-top: 1px solid var(--rule); }
+.nav-foot-t { font-family: var(--mono); font-size: 8px; letter-spacing: 1px; color: var(--faint); line-height: 1.7; }
+
+/* Mobile toggle */
+#burger { display: none; position: fixed; top: 16px; right: 16px; z-index: 500; width: 40px; height: 40px; background: var(--white); border: 1px solid var(--rule); border-radius: 4px; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: none; }
+.bline { width: 18px; height: 1.5px; background: var(--ink); transition: all .25s; border-radius: 1px; }
+#burger.x .bline:nth-child(1) { transform: rotate(45deg) translate(4px,4px); }
+#burger.x .bline:nth-child(2) { opacity: 0; }
+#burger.x .bline:nth-child(3) { transform: rotate(-45deg) translate(4px,-4px); }
+
+/* ── MAIN ── */
+#main { margin-left: 236px; }
+
+/* ── SECTIONS ── */
+.sec { padding: 100px 72px; position: relative; }
+.sec + .sec { border-top: 1px solid var(--rule); }
+.sec-inner { max-width: 860px; }
+.sec-inner.wide { max-width: 1040px; }
+.eyebrow {
+  font-family: var(--mono); font-size: 9px; letter-spacing: 4px; text-transform: uppercase;
+  color: var(--terracotta); margin-bottom: 14px;
+  display: flex; align-items: center; gap: 14px;
+}
+.eyebrow::after { content: ''; flex: 0 0 36px; height: 1px; background: var(--terracotta); opacity: .4; }
+.sec-title { font-family: var(--serif); font-weight: 300; font-size: clamp(36px, 4vw, 56px); line-height: 1.05; letter-spacing: -1px; color: var(--ink); margin-bottom: 10px; }
+.sec-title em { font-style: italic; color: var(--terracotta); }
+.sec-lead { font-family: var(--body); font-size: 17px; font-weight: 300; color: var(--muted); line-height: 1.75; margin-bottom: 52px; max-width: 640px; }
+.prose { font-family: var(--body); font-size: 16px; line-height: 1.85; color: var(--ink2); }
+.prose p { margin-bottom: 20px; }
+.prose p:last-child { margin-bottom: 0; }
+.prose strong { color: var(--ink); font-weight: 600; }
+.prose em { color: var(--terracotta); font-style: italic; }
+
+/* Reveal */
+.rv { opacity: 0; transform: translateY(24px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+.rv.in { opacity: 1; transform: none; }
+.rv.d1 { transition-delay: .08s; }
+.rv.d2 { transition-delay: .16s; }
+.rv.d3 { transition-delay: .24s; }
+
+/* Rule */
+.hr { width: 48px; height: 1px; background: var(--faint); margin: 36px 0; }
+.hr-full { height: 1px; background: var(--rule); margin: 40px 0; }
+
+/* Pullquote */
+.pq { border-left: 3px solid var(--terracotta); padding: 18px 24px; margin: 32px 0; background: var(--terra-mid); }
+.pq-t { font-family: var(--serif); font-size: 19px; font-style: italic; line-height: 1.55; color: var(--terra-dim); }
+.pq-a { font-family: var(--mono); font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-top: 8px; }
+
+/* Annotation */
+.note { background: var(--bg2); border: 1px solid var(--rule); padding: 20px 24px; margin: 24px 0; border-radius: 2px; }
+.note-l { font-family: var(--mono); font-size: 8px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-bottom: 7px; }
+.note-b { font-family: var(--body); font-size: 14px; line-height: 1.75; color: var(--muted); font-style: italic; }
+
+/* Tag */
+.tag { font-family: var(--mono); font-size: 8px; letter-spacing: 2px; text-transform: uppercase; padding: 3px 9px; border: 1px solid; border-radius: 2px; display: inline-block; }
+.tag-terra { color: var(--terracotta); border-color: rgba(184,92,56,.35); background: var(--terra-mid); }
+.tag-navy { color: var(--navy); border-color: rgba(30,58,95,.25); background: var(--navy-pale); }
+.tag-sage { color: var(--sage); border-color: rgba(74,103,65,.25); background: var(--sage-pale); }
+.tag-muted { color: var(--muted); border-color: var(--rule); background: var(--bg2); }
+
+/* ══════════════════════════════════
+   HERO
+══════════════════════════════════ */
+#hero {
+  min-height: 100vh; padding: 0; background: var(--ink);
+  display: grid; grid-template-columns: 1fr 1fr; position: relative; overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 65% 45%, rgba(184,92,56,.08), transparent 55%);
+}
+.hero-l {
+  padding: 80px 72px; display: flex; flex-direction: column; justify-content: flex-end;
+  position: relative; z-index: 1; border-right: 1px solid rgba(247,244,239,.06);
+}
+.hero-ey { font-family: var(--mono); font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: rgba(247,244,239,.35); margin-bottom: 24px; }
+.hero-h1 { font-family: var(--serif); font-weight: 300; font-size: clamp(48px, 7vw, 88px); line-height: .96; letter-spacing: -2px; color: #F7F4EF; margin-bottom: 14px; }
+.hero-h1 em { font-style: italic; color: var(--terracotta); }
+.hero-sub { font-family: var(--body); font-weight: 300; font-size: 15px; line-height: 1.7; color: rgba(247,244,239,.42); max-width: 380px; margin-bottom: 48px; }
+.hero-authors { font-family: var(--mono); font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: rgba(247,244,239,.3); margin-bottom: 12px; }
+.hero-course { font-family: var(--mono); font-size: 8px; letter-spacing: 2px; color: rgba(247,244,239,.2); }
+.hero-r {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 80px 60px; position: relative; z-index: 1;
+}
+/* Vinyl */
+.vinyl-wrap { position: relative; width: 240px; height: 240px; margin-bottom: 32px; }
+.vinyl {
+  width: 100%; height: 100%; border-radius: 50%;
+  background: conic-gradient(#111 0deg, #1c1c1c 20deg, #0a0a0a 40deg, #111 60deg, #1c1c1c 80deg, #0a0a0a 100deg, #111 120deg, #1c1c1c 140deg, #0a0a0a 160deg, #111 180deg, #1c1c1c 200deg, #0a0a0a 220deg, #111 240deg, #1c1c1c 260deg, #0a0a0a 280deg, #111 300deg, #1c1c1c 320deg, #0a0a0a 340deg, #111 360deg);
+  box-shadow: 0 0 0 1px rgba(184,92,56,.4), 0 20px 60px rgba(0,0,0,.7);
+  animation: vspin 14s linear infinite;
+  position: relative;
+}
+.vinyl-center {
+  position: absolute; width: 26%; height: 26%; border-radius: 50%;
+  background: radial-gradient(circle, var(--terracotta) 0%, var(--terra-dim) 50%, #0a0a0a 100%);
+  top: 50%; left: 50%; transform: translate(-50%,-50%);
+}
+.vinyl-grooves { position: absolute; inset: 0; border-radius: 50%; background: repeating-radial-gradient(circle at center, transparent 0, transparent 5px, rgba(184,92,56,.03) 5px, rgba(184,92,56,.03) 6px); }
+.vinyl-needle { position: absolute; width: 2px; height: 100px; background: linear-gradient(to bottom, rgba(247,244,239,.6), rgba(247,244,239,.2)); top: -10px; right: 16px; transform-origin: top center; transform: rotate(26deg); border-radius: 1px; }
+.vinyl-needle::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 6px; height: 6px; border-radius: 50%; background: var(--terracotta); }
+@keyframes vspin { to { transform: rotate(360deg); } }
+.vinyl-cap { font-family: var(--mono); font-size: 8px; letter-spacing: 2px; text-transform: uppercase; color: rgba(247,244,239,.25); text-align: center; }
+.hero-rq {
+  position: absolute; bottom: 40px; left: 40px; right: 40px;
+  background: rgba(247,244,239,.04); border: 1px solid rgba(247,244,239,.08);
+  padding: 16px 20px; border-radius: 2px;
+}
+.hero-rq-l { font-family: var(--mono); font-size: 8px; letter-spacing: 3px; text-transform: uppercase; color: rgba(184,92,56,.7); margin-bottom: 6px; }
+.hero-rq-t { font-family: var(--serif); font-size: 13px; font-style: italic; color: rgba(247,244,239,.38); line-height: 1.55; }
+.hero-scroll { position: absolute; bottom: 36px; left: 72px; display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 8px; letter-spacing: 3px; text-transform: uppercase; color: rgba(247,244,239,.2); animation: hbob 2.5s ease-in-out infinite; }
+@keyframes hbob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(5px)} }
+
+/* ══════════════════════════════════
+   INTRO
+══════════════════════════════════ */
+#intro { background: var(--white); }
+.intro-cols { display: grid; grid-template-columns: 1fr 340px; gap: 64px; align-items: start; }
+.thesis-box { background: var(--bg); border: 1px solid var(--rule); padding: 32px; position: sticky; top: 80px; border-radius: 2px; }
+.thesis-box-l { font-family: var(--mono); font-size: 8px; letter-spacing: 3px; text-transform: uppercase; color: var(--terracotta); margin-bottom: 12px; }
+.thesis-box-q { font-family: var(--serif); font-style: italic; font-size: 17px; line-height: 1.6; color: var(--ink); margin-bottom: 16px; }
+.thesis-box-b { font-family: var(--body); font-size: 13px; line-height: 1.75; color: var(--muted); }
+
+/* ══════════════════════════════════
+   NEW EDITION ORIGIN
+══════════════════════════════════ */
+#origin { background: var(--bg); }
+.stat-table { border: 1px solid var(--rule); overflow: hidden; margin: 36px 0; border-radius: 2px; }
+.st-row { display: grid; grid-template-columns: 160px 1fr; border-bottom: 1px solid var(--rule); }
+.st-row:last-child { border-bottom: none; }
+.st-k { padding: 13px 18px; font-family: var(--mono); font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); background: var(--bg2); border-right: 1px solid var(--rule); }
+.st-v { padding: 13px 18px; font-family: var(--body); font-size: 14px; color: var(--ink2); }
+.st-v em { color: var(--terracotta); font-style: italic; }
+
+/* ══════════════════════════════════
+   ALBUM
+══════════════════════════════════ */
+#album { background: var(--white); }
+.tracks { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 2px; overflow: hidden; margin: 40px 0; }
+.track { background: var(--white); padding: 22px 20px; cursor: none; transition: background .15s; border-left: 2px solid transparent; }
+.track:hover { background: var(--bg); border-left-color: var(--terracotta); }
+.track-n { font-family: var(--mono); font-size: 8px; letter-spacing: 2px; color: var(--faint); margin-bottom: 7px; }
+.track-title { font-family: var(--serif); font-size: 16px; font-weight: 400; color: var(--ink); margin-bottom: 6px; line-height: 1.2; }
+.track-note { font-family: var(--body); font-size: 12px; line-height: 1.6; color: var(--muted); }
+
+/* Close readings */
+.cr { border: 1px solid var(--rule); border-radius: 2px; overflow: hidden; margin: 28px 0; background: var(--white); }
+.cr-hd { display: grid; grid-template-columns: 56px 1fr; border-bottom: 1px solid var(--rule); }
+.cr-n { display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 32px; font-weight: 300; font-style: italic; color: var(--faint); background: var(--bg); border-right: 1px solid var(--rule); }
+.cr-info { padding: 18px 22px; }
+.cr-label { font-family: var(--mono); font-size: 8px; letter-spacing: 3px; text-transform: uppercase; color: var(--terracotta); margin-bottom: 5px; }
+.cr-song { font-family: var(--serif); font-size: 18px; color: var(--ink); line-height: 1.25; }
+.cr-body { padding: 24px 22px; }
+.cr-note { margin-top: 18px; padding: 14px 18px; background: var(--terra-mid); border-left: 2px solid var(--terracotta); border-radius: 0 2px 2px 0; }
+.cr-note-l { font-family: var(--mono); font-size: 8px; letter-spacing: 2px; text-transform: uppercase; color: var(--terra-dim); margin-bottom: 5px; }
+.cr-note-t { font-family: var(--body); font-size: 13px; font-style: italic; line-height: 1.65; color: var(--terra-dim); }
+
+/* ══════════════════════════════════
+   INTERVIEW
+══════════════════════════════════ */
+#interview { background: var(--bg); }
+.anatomy { border: 1px solid var(--rule); border-radius: 2px; overflow: hidden; margin: 36px 0; }
+.anat-row { display: grid; grid-template-columns: 130px 1fr; border-bottom: 1px solid var(--rule); }
+.anat-row:last-child { border-bottom: none; }
+.anat-k { padding: 16px 18px; font-family: var(--mono); font-size: 8px; letter-spacing: 2px; text-transform: uppercase; background: var(--bg2); border-right: 1px solid var(--rule); display: flex; align-items: flex-start; padding-top: 18px; }
+.anat-k.anchor { color: var(--terracotta); }
+.anat-k.frame  { color: var(--navy2); }
+.anat-k.bobby  { color: var(--sage); }
+.anat-k.edit   { color: var(--muted); }
+.anat-v { padding: 16px 20px; font-family: var(--body); font-size: 14px; line-height: 1.75; color: var(--ink2); }
+
+/* ══════════════════════════════════
+   CONVERSATION (back-and-forth)
+══════════════════════════════════ */
+#convo { background: var(--white); }
+.baf { border: 1px solid var(--rule); border-radius: 2px; overflow: hidden; margin: 36px 0; }
+.baf-cols { display: grid; grid-template-columns: 1fr 1fr; background: var(--bg2); border-bottom: 1px solid var(--rule); }
+.baf-col-h { padding: 12px 22px; font-family: var(--mono); font-size: 9px; letter-spacing: 3px; text-transform: uppercase; }
+.baf-col-h.alb { color: var(--sage); border-right: 1px solid var(--rule); }
+.baf-col-h.int { color: var(--terracotta); }
+.baf-row { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--rule); transition: background .12s; }
+.baf-row:last-child { border-bottom: none; }
+.baf-row:hover { background: var(--bg); }
+.baf-cell { padding: 20px 22px; font-family: var(--body); font-size: 14px; line-height: 1.75; color: var(--ink2); }
+.baf-cell.alb { border-right: 1px solid var(--rule); }
+.baf-topic { font-family: var(--mono); font-size: 8px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+
+/* ══════════════════════════════════
+   BLACK LOVE
+══════════════════════════════════ */
+#love { background: var(--bg); }
+.love-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--rule); border-radius: 2px; overflow: hidden; margin: 36px 0; }
+.love-card { background: var(--white); padding: 28px 26px; }
+.love-card-l { font-family: var(--mono); font-size: 8px; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 10px; }
+.love-card.alb .love-card-l { color: var(--sage); }
+.love-card.int .love-card-l { color: var(--terracotta); }
+.love-card-h { font-family: var(--serif); font-size: 18px; color: var(--ink); margin-bottom: 14px; line-height: 1.2; }
+.love-card-b { font-family: var(--body); font-size: 14px; line-height: 1.8; color: var(--ink2); }
+
+/* ══════════════════════════════════
+   ICONICITY
+══════════════════════════════════ */
+#icon { background: var(--white); }
+.icon-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--rule); border-radius: 2px; overflow: hidden; margin: 36px 0; }
+.icon-card { background: var(--white); padding: 28px 24px; }
+.icon-sub { font-family: var(--serif); font-size: 20px; font-weight: 400; color: var(--ink); margin-bottom: 4px; }
+.icon-type { font-family: var(--mono); font-size: 8px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px; }
+.icon-card.trayvon .icon-type { color: var(--terracotta); }
+.icon-card.obama   .icon-type { color: var(--sage); }
+.icon-card.diana   .icon-type { color: var(--navy2); }
+.icon-card.lebron  .icon-type { color: var(--muted); }
+.icon-card-body { font-family: var(--body); font-size: 13px; line-height: 1.75; color: var(--ink2); }
+.icon-card-body strong { color: var(--ink); font-weight: 600; }
+
+/* Spectrum */
+.spectrum { margin: 36px 0; }
+.spec-l { font-family: var(--mono); font-size: 8px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+.spec-bar { height: 4px; background: linear-gradient(to right, var(--terracotta), rgba(184,92,56,.3), var(--sage)); border-radius: 2px; margin-bottom: 20px; }
+.spec-ends { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 8px; color: var(--faint); margin-bottom: 24px; letter-spacing: 1px; }
+.spec-pins { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+.spec-pin {}
+.sp-dot { width: 8px; height: 8px; border-radius: 50%; margin-bottom: 8px; }
+.sp-name { font-family: var(--body); font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 5px; }
+.sp-desc { font-family: var(--body); font-size: 12px; line-height: 1.6; color: var(--muted); }
+
+/* ══════════════════════════════════
+   BLIGHT
+══════════════════════════════════ */
+#blight { background: var(--bg); }
+.blight-list { display: flex; flex-direction: column; gap: 1px; margin: 36px 0; }
+.blight-item { background: var(--white); display: grid; grid-template-columns: 48px 1fr; border: 1px solid var(--rule); border-radius: 2px; overflow: hidden; margin-bottom: 1px; }
+.blight-n { display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 22px; font-style: italic; color: var(--faint); background: var(--bg2); border-right: 1px solid var(--rule); }
+.blight-c { padding: 18px 20px; }
+.blight-cl { font-family: var(--mono); font-size: 8px; letter-spacing: 3px; text-transform: uppercase; color: var(--terracotta); margin-bottom: 7px; }
+.blight-ct { font-family: var(--body); font-size: 14px; line-height: 1.75; color: var(--ink2); }
+
+/* ══════════════════════════════════
+   PROFILES
+══════════════════════════════════ */
+#profiles { background: var(--white); }
+.prof-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; background: var(--rule); border-radius: 2px; overflow: hidden; margin: 36px 0; }
+.prof-card { background: var(--white); padding: 0; cursor: none; transition: background .15s; }
+.prof-card:hover { background: var(--bg); }
+.prof-top { padding: 24px 22px 18px; border-bottom: 1px solid var(--rule); }
+.prof-init { font-family: var(--serif); font-style: italic; font-size: 44px; font-weight: 300; line-height: 1; margin-bottom: 10px; }
+.prof-card.ralph  .prof-init { color: var(--terracotta); }
+.prof-card.bobby  .prof-init { color: var(--terra-dim); }
+.prof-card.ronnie .prof-init { color: var(--sage); }
+.prof-card.ricky  .prof-init { color: var(--navy2); }
+.prof-card.michael .prof-init { color: var(--muted); }
+.prof-card.johnny  .prof-init { color: var(--ink); }
+.prof-name { font-family: var(--serif); font-size: 17px; color: var(--ink); margin-bottom: 3px; }
+.prof-dob { font-family: var(--mono); font-size: 8px; letter-spacing: 1px; color: var(--muted); margin-bottom: 8px; }
+.prof-role { font-family: var(--mono); font-size: 8px; letter-spacing: 2px; text-transform: uppercase; color: var(--faint); }
+.prof-body { padding: 18px 22px; }
+.prof-bio { font-family: var(--body); font-size: 13px; line-height: 1.7; color: var(--ink2); margin-bottom: 14px; }
+.prof-solo-l { font-family: var(--mono); font-size: 8px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.prof-solo-t { font-family: var(--body); font-size: 12px; line-height: 1.65; color: var(--muted); }
+
+.bobby-deep { background: var(--bg); border: 1px solid var(--rule); border-left: 3px solid var(--terracotta); padding: 44px; margin-top: 44px; border-radius: 0 2px 2px 0; }
+.bobby-deep-h { font-family: var(--serif); font-size: 26px; font-weight: 400; color: var(--terracotta); margin-bottom: 6px; }
+.bobby-deep-s { font-family: var(--body); font-size: 14px; color: var(--muted); margin-bottom: 28px; font-style: italic; }
+
+/* ══════════════════════════════════
+   SOURCES
+══════════════════════════════════ */
+#sources { background: var(--bg); }
+.source-list { display: flex; flex-direction: column; gap: 1px; margin-top: 36px; }
+.src { background: var(--white); display: grid; grid-template-columns: 52px 1fr; border: 1px solid var(--rule); border-radius: 2px; overflow: hidden; transition: border-color .15s; }
+.src:hover { border-color: var(--terracotta); }
+.src-n { display: flex; align-items: flex-start; justify-content: center; padding-top: 22px; font-family: var(--mono); font-size: 12px; color: var(--faint); background: var(--bg2); border-right: 1px solid var(--rule); }
+.src-c { padding: 20px 22px; }
+.src-type { font-family: var(--mono); font-size: 8px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.src-cite { font-family: var(--body); font-size: 15px; color: var(--ink); margin-bottom: 7px; line-height: 1.4; }
+.src-cite em { font-style: italic; }
+.src-ann { font-family: var(--body); font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+/* ══════════════════════════════════
+   FOOTER
+══════════════════════════════════ */
+footer { background: var(--ink); padding: 60px 72px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 52px; }
+.ft-l { font-family: var(--mono); font-size: 8px; letter-spacing: 3px; text-transform: uppercase; color: rgba(247,244,239,.3); margin-bottom: 16px; }
+.ft-name { font-family: var(--serif); font-size: 17px; color: rgba(247,244,239,.85); margin-bottom: 3px; }
+.ft-sub { font-family: var(--mono); font-size: 8px; letter-spacing: 1px; color: rgba(247,244,239,.25); margin-bottom: 10px; }
+.ft-text { font-family: var(--body); font-size: 13px; line-height: 1.7; color: rgba(247,244,239,.3); }
+.ft-bar { background: var(--ink2); padding: 16px 72px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(247,244,239,.06); }
+.ft-copy { font-family: var(--mono); font-size: 8px; letter-spacing: 1px; color: rgba(247,244,239,.18); }
+
+/* ══════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════ */
+@media (max-width: 1080px) {
+  #nav { transform: translateX(-100%); }
+  #nav.open { transform: none; box-shadow: 4px 0 40px rgba(0,0,0,.08); }
+  #burger { display: flex; }
+  #main { margin-left: 0; }
+  footer { margin-left: 0; }
+  .ft-bar { padding: 16px 40px; }
+  #hero { grid-template-columns: 1fr; }
+  .hero-r { display: none; }
+  .intro-cols { grid-template-columns: 1fr; }
+  .thesis-box { position: static; }
+  .sec { padding: 72px 40px; }
+  .tracks { grid-template-columns: 1fr 1fr; }
+  .icon-grid { grid-template-columns: 1fr; }
+  .prof-grid { grid-template-columns: 1fr 1fr; }
+  .love-grid { grid-template-columns: 1fr; }
+  .baf-cols,.baf-row { grid-template-columns: 1fr; }
+  .baf-cell.alb { border-right: none; border-bottom: 1px solid var(--rule); }
+  footer { grid-template-columns: 1fr; padding: 48px 40px; }
+  .spec-pins { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  .sec { padding: 56px 24px; }
+  .tracks { grid-template-columns: 1fr; }
+  .prof-grid { grid-template-columns: 1fr; }
+  .spec-pins { grid-template-columns: 1fr; }
+  .baf-cols { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="prog"></div>
+
+<!-- LOADER -->
+<div id="ldr">
+  <div class="ldr-t">Who <em><span>Tells</span></em><br>the Story?</div>
+  <div class="ldr-line"></div>
+  <div class="ldr-s">New Edition · Bobby Brown · Black Narrative Agency</div>
+</div>
+
+<!-- MOBILE BURGER -->
+<button id="burger" onclick="toggleNav()">
+  <div class="bline"></div><div class="bline"></div><div class="bline"></div>
+</button>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-brand">
+    <div class="nav-brand-title">Who Tells<br>the Story?</div>
+    <div class="nav-brand-sub">ENGL 2650 · Cornell</div>
+  </div>
+  <div class="nav-scroll">
+    <div class="nav-group-label">Project</div>
+    <a href="#hero"     class="nav-link on"><span class="nav-n">00</span>Overview</a>
+    <a href="#intro"    class="nav-link"><span class="nav-n">01</span>Introduction</a>
+    <a href="#origin"   class="nav-link"><span class="nav-n">02</span>Who Is New Edition</a>
+    <div class="nav-group-label">The Texts</div>
+    <a href="#album"    class="nav-link"><span class="nav-n">03</span>Candy Girl Album</a>
+    <a href="#interview" class="nav-link"><span class="nav-n">04</span>The Interview</a>
+    <a href="#convo"    class="nav-link"><span class="nav-n">05</span>In Conversation</a>
+    <div class="nav-group-label">Themes</div>
+    <a href="#love"     class="nav-link"><span class="nav-n">06</span>Black Love</a>
+    <a href="#icon"     class="nav-link"><span class="nav-n">07</span>Agency & Iconicity</a>
+    <a href="#blight"   class="nav-link"><span class="nav-n">08</span>Black as Blight</a>
+    <div class="nav-group-label">People & Sources</div>
+    <a href="#profiles" class="nav-link"><span class="nav-n">09</span>Member Profiles</a>
+    <a href="#sources"  class="nav-link"><span class="nav-n">10</span>Sources</a>
+  </div>
+  <div class="nav-foot">
+    <div class="nav-foot-t">Njoku · Banks · Tamamoto<br>Dr. Chelsea M. Frazier<br>Spring 2025</div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div id="main">
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-l">
+    <div class="hero-ey">ENGL 2650 — Digital Humanities Final Project</div>
+    <h1 class="hero-h1">Who<br><em>Tells</em><br>the Story?</h1>
+    <p class="hero-sub">New Edition's <em style="color:var(--terracotta);font-style:italic">Candy Girl</em> (1983) and Bobby Brown's NBC interview (2005) — two forms, one Black voice, and the question of what each form does to what passes through it.</p>
+    <div class="hero-authors">Obinna Njoku · Trenton Banks · Wyatt Tamamoto</div>
+    <div class="hero-course">ENGL 2650 · Introduction to African American Literature · Cornell University</div>
+    <div class="hero-scroll">↓ &nbsp;Scroll to begin</div>
+  </div>
+  <div class="hero-r">
+    <div class="vinyl-wrap">
+      <div class="vinyl">
+        <div class="vinyl-grooves"></div>
+        <div class="vinyl-center"></div>
+      </div>
+      <div class="vinyl-needle"></div>
+    </div>
+    <div class="vinyl-cap">Candy Girl · New Edition · 1983 · Streetwise Records</div>
+    <div class="hero-rq">
+      <div class="hero-rq-l">Central Research Question</div>
+      <div class="hero-rq-t">How does biographical narrative formation operate differently in an artist's music than in subsequent television media portrayals — and who controls the terms of that difference?</div>
+    </div>
+  </div>
+</section>
+
+<!-- INTRO -->
+<section id="intro" class="sec">
+  <div class="sec-inner">
+    <div class="eyebrow">01 — Introduction</div>
+    <h2 class="sec-title">The Form <em>Is</em> the Argument</h2>
+    <p class="sec-lead">Why the medium matters as much as the message — and what that means for Black artists navigating public life.</p>
+    <div class="intro-cols">
+      <div class="prose rv">
+        <p>This project begins with a deceptively simple observation: the same person's story, told through different forms, produces fundamentally different relationships between the subject and the audience. New Edition's <em>Candy Girl</em> and Bobby Brown's 2005 NBC interview are separated by 22 years and connected by the arc of one career — but analytically, they represent two irreconcilably different machines for producing public meaning about a Black artist.</p>
+        <p>The vinyl record opens onto its subjects without mediation. No narrator arrives before New Edition to explain who they are. The music simply begins — mid-desire, mid-feeling, mid-life. Whatever meaning is made is made in the encounter between the performance and the listener's imagination. The form is, structurally, an act of trust.</p>
+        <p>The television interview operates by entirely different logic. The anchor's narration precedes the subject. Bobby Brown's career is summarized for the viewer before Bobby speaks a word. The frame is built before the subject enters it. <strong>To respond is already to accept that the frame required response.</strong> In the interview's formal structure, Bobby is always already a respondent rather than an originator.</p>
+        <p>This is not a story about individual bias. It is a structural argument about what different media forms allow and foreclose for the Black subjects who pass through them — and why the form through which Black stories travel is never politically neutral.</p>
+      </div>
+      <div class="rv d2">
+        <div class="thesis-box">
+          <div class="thesis-box-l">Central Thesis</div>
+          <div class="thesis-box-q">"While Black musicians exercise meaningful creative agency through their music — even when they do not hold the pen — television media re-stages Black narrative as legible spectacle, centering the wound and evacuating the new skin."</div>
+          <div class="thesis-box-b">The comparison of <em>Candy Girl</em> and the NBC interview is not biographical — it is a structural argument about media forms and their unequal consequences for Black self-representation.</div>
+        </div>
+        <div class="note rv d3" style="margin-top:16px">
+          <div class="note-l">On Method</div>
+          <div class="note-b">This project uses research questions rather than topics, allowing the evidence to determine direction. Seven pillars — the Black sonic, the Black look, historical recurrence, evolution, mimesis, celebrity debt, and the future — each illuminate a different dimension of the central argument.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ORIGIN -->
+<section id="origin" class="sec">
+  <div class="sec-inner wide">
+    <div class="eyebrow">02 — Who Is New Edition</div>
+    <h2 class="sec-title">Five Boys from <em>Roxbury</em></h2>
+    <p class="sec-lead">Before the contracts, the solo careers, the tabloids — there was a neighborhood, a producer, and a sound that would reshape American popular music.</p>
+    <div style="display:grid;grid-template-columns:1fr 380px;gap:56px;align-items:start">
+      <div class="prose rv">
+        <p>New Edition formed in 1978 in the Orchard Park housing project in Roxbury, Massachusetts — a predominantly Black neighborhood in Boston that was, in the early 1980s, bearing the full weight of Reagan-era urban disinvestment and the crack epidemic. The group began as a talent contest entry and became a national phenomenon.</p>
+        <p>Discovered by producer Maurice Starr, the group recorded <em>Candy Girl</em> for Streetwise Records in 1983. They were between 14 and 16 years old. The album sold over one million copies. Their compensation, relative to that success, was a fraction of what they were owed — a pattern that would define their relationship to the industry for years.</p>
+        <p>New Edition are a case study in the structural dynamics of Black artistic labor in America: the extraordinary creative contribution, the external authorship and limited ownership, the tension between iconicity and exploitation. The structural template they established — tight harmonies, synchronized choreography, emotional accessibility — was subsequently replicated by Boyz II Men and, in an act of decisive mimesis, by New Kids on the Block, assembled by Starr using the exact same playbook. <strong>The form travels. The credit does not.</strong></p>
+      </div>
+      <div class="rv d1">
+        <div class="stat-table">
+          <div class="st-row"><div class="st-k">Founded</div><div class="st-v">1978, Roxbury, Boston</div></div>
+          <div class="st-row"><div class="st-k">Members</div><div class="st-v">Tresvant, Brown, DeVoe, Bell, Bivins <em>(+ Gill)</em></div></div>
+          <div class="st-row"><div class="st-k">Debut Album</div><div class="st-v"><em>Candy Girl</em> — 1983 · Streetwise Records</div></div>
+          <div class="st-row"><div class="st-k">Producer</div><div class="st-v">Maurice Starr (external authorship)</div></div>
+          <div class="st-row"><div class="st-k">Age at Recording</div><div class="st-v">14–16 years old</div></div>
+          <div class="st-row"><div class="st-k">Sales</div><div class="st-v">1M+ copies — certified platinum</div></div>
+          <div class="st-row"><div class="st-k">Neighborhood</div><div class="st-v">Orchard Park Housing Project</div></div>
+          <div class="st-row"><div class="st-k">Legacy</div><div class="st-v">Founded the grammar of group R&B</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="pq rv">
+      <div class="pq-t">"New Edition are not simply a music group who became famous. They are the latest instance of a structural position every generation of Black artists has occupied — the extraordinary creative contribution made under conditions of extraordinary contractual disadvantage."</div>
+      <div class="pq-a">Project Analysis</div>
+    </div>
+  </div>
+</section>
+
+<!-- ALBUM -->
+<section id="album" class="sec">
+  <div class="sec-inner wide">
+    <div class="eyebrow">03 — The Album</div>
+    <h2 class="sec-title"><em>Candy Girl</em> — A Complete Analysis</h2>
+    <p class="sec-lead">Nine tracks. An emotional arc from desire to unresolved complexity. A record that belongs to its performers even though they didn't write a word.</p>
+
+    <div class="prose rv">
+      <p>As an album, <em>Candy Girl</em> is a designed experience across time. The arc from desire ("Gimme Your Love") through loss ("Is This the End") through camaraderie to unresolved complexity ("Jealous Girl") is a deliberate grammar. No anchor arrives at the end to tell you what it meant.</p>
+      <p>The question of authorship is essential to acknowledge, and then to complicate. Maurice Starr wrote these songs. New Edition performed them. But authorship and identity are distinct categories. <strong>The songs belong to Starr contractually; the emotional truth of the record belongs inescapably to the five teenagers who rendered it.</strong> Tresvant's falsetto on the title track is not separable from the song's meaning.</p>
+    </div>
+
+    <div class="tracks rv d1">
+      <div class="track"><div class="track-n">Track 01</div><div class="track-title">Gimme Your Love</div><div class="track-note">Opens mid-want. No introduction. Black desire as structural premise, not apology. The form trusts the listener to enter directly.</div></div>
+      <div class="track"><div class="track-n">Track 02</div><div class="track-title">She Gives Me a Bang</div><div class="track-note">Ebullience as political act. Black boys insisting on pleasure in a cultural moment that wanted them threatening or invisible.</div></div>
+      <div class="track"><div class="track-n">Track 03</div><div class="track-title">Is This the End</div><div class="track-note">The first turn toward loss. The question held open — not answered, not resolved. Teenagers allowed to not know.</div></div>
+      <div class="track"><div class="track-n">Track 04</div><div class="track-title">Pass the Beat / Popcorn Love</div><div class="track-note">The sharing of a beat between voices. Blackness as collective, not isolated. The music's texture enacts what the lyrics describe.</div></div>
+      <div class="track"><div class="track-n">Track 05</div><div class="track-title">Candy Girl</div><div class="track-note">The album's emotional center. Tresvant's falsetto reaches for softness in public — tenderness as agency, not its negation.</div></div>
+      <div class="track"><div class="track-n">Track 06</div><div class="track-title">Ohh Baby</div><div class="track-note">Structural breathing room. Simple affection between more complex emotional territory. The album earns its warmth by surrounding it.</div></div>
+      <div class="track"><div class="track-n">Track 07</div><div class="track-title">Should Have Never Told Me</div><div class="track-note">The most analytically charged track. What happens when you learn what's being said about you? The question echoes forward to 2005.</div></div>
+      <div class="track"><div class="track-n">Track 08</div><div class="track-title">Gotta Have Your Lovin'</div><div class="track-note">Love as necessity rather than luxury — "gotta have" rewrites Black emotional expression from performance to survival requirement.</div></div>
+      <div class="track"><div class="track-n">Track 09</div><div class="track-title">Jealous Girl</div><div class="track-note">The album closes on ambiguity. The refusal of easy moral clarity is itself an act of artistic independence. The record ends open.</div></div>
+    </div>
+
+    <div class="eyebrow rv" style="margin-top:52px;margin-bottom:24px">Close Readings — Three Songs</div>
+
+    <div class="cr rv">
+      <div class="cr-hd">
+        <div class="cr-n">I</div>
+        <div class="cr-info">
+          <div class="cr-label">Close Reading · Track 05</div>
+          <div class="cr-song">"Candy Girl" — Tresvant's Falsetto and the Politics of Tenderness</div>
+        </div>
+      </div>
+      <div class="cr-body">
+        <div class="prose">
+          <p>"Candy Girl" is the album's emotional fulcrum and its clearest formal argument. Tresvant's use of falsetto — a register historically associated in Black male vocal performance with vulnerability, yearning, and emotional openness — required a specific kind of courage in 1983: to sing in falsetto as a young Black man before a national audience was to claim the right to be publicly soft.</p>
+          <p>The song's tenderness is not incidental — it is the argument. "Candy Girl" insists on Black masculine vulnerability as a form of presence rather than its negation. It does not perform toughness or emotional closure. It performs desire, care, and wonder. <strong>This is a political act that does not announce itself as one.</strong></p>
+          <p>The production — the call-and-response harmonies, the way the other voices surround Tresvant's lead — enacts the collective dimension of the album's emotional argument. Five teenagers from Roxbury performing vulnerability together, in public, on a nationally distributed record, in 1983.</p>
+        </div>
+        <div class="cr-note">
+          <div class="cr-note-l">Formal Note</div>
+          <div class="cr-note-t">Tresvant's falsetto is not a stylistic choice separable from the song's meaning — it is the meaning's primary vehicle. The register itself is doing analytical work: claiming a form of Black masculine presence the culture simultaneously needed and was ambivalent about receiving.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cr rv d1">
+      <div class="cr-hd">
+        <div class="cr-n">II</div>
+        <div class="cr-info">
+          <div class="cr-label">Close Reading · Track 07</div>
+          <div class="cr-song">"Should Have Never Told Me" — Narrative Knowledge and the Pre-Framed Subject</div>
+        </div>
+      </div>
+      <div class="cr-body">
+        <div class="prose">
+          <p>"Should Have Never Told Me" is the album's most analytically productive song when read against the NBC interview. The title is a reproach: the speaker has been told something that changed their relationship to the world. The song's premise is the experience of learning something that cannot be unlearned — once you know what's being said about you, you cannot unknow it.</p>
+          <p>Read forward to 2005, the resonance is striking. The anchor's pre-segment narration is precisely this: information about Bobby Brown that arrives before Bobby can speak. The viewer has been told something. And like the song's speaker, Bobby must navigate a world where that telling has already done its work.</p>
+          <p>The song's formal treatment maintains ambiguity. The speaker does not declare innocence or guilt; does not fully blame the teller or accept the narrative. <strong>The song holds the complexity without resolving it.</strong> This is exactly what the interview format cannot do — the broadcast must resolve, must file a legible story.</p>
+        </div>
+        <div class="cr-note">
+          <div class="cr-note-l">Connection to Interview</div>
+          <div class="cr-note-t">This song is the album's most direct formal rhyme with the interview's structural problem: what do you do when your story has been told before you get to tell it? The album holds the question open. The interview is forced to answer it.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cr rv d2">
+      <div class="cr-hd">
+        <div class="cr-n">III</div>
+        <div class="cr-info">
+          <div class="cr-label">Close Reading · Track 03</div>
+          <div class="cr-song">"Is This the End" — Uncertainty as a Form of Presence</div>
+        </div>
+      </div>
+      <div class="cr-body">
+        <div class="prose">
+          <p>"Is This the End" is the album's first turn toward loss — and the way it handles that turn is formally significant. The title is a question, not a statement. The song does not declare that something is over; it holds the possibility of ending in suspension. This is the album granting its young subjects the right to not know — to inhabit uncertainty without being required to resolve it into legibility.</p>
+          <p>The right to be publicly uncertain is a privilege that the interview format structurally denies. Television journalism requires legible positions. Questions must be answered. Bobby Brown in 2005 is never allowed to simply be uncertain; he must have a position on each issue the anchor raises.</p>
+          <p>The album grants New Edition the formal right to inhabit questions without answering them. <strong>Uncertainty, in the album's grammar, is not a failure of narrative clarity — it is an accurate account of emotional experience.</strong> This accuracy is one of the formal gifts that music can offer its subjects in ways that broadcast journalism cannot.</p>
+        </div>
+        <div class="cr-note">
+          <div class="cr-note-l">Formal Argument</div>
+          <div class="cr-note-t">The right to be publicly uncertain is not available in the interview format. The album grants it freely. This asymmetry is one of the clearest demonstrations of why comparing these two forms matters for the broader argument about Black narrative agency.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INTERVIEW -->
+<section id="interview" class="sec">
+  <div class="sec-inner wide">
+    <div class="eyebrow">04 — The Interview</div>
+    <h2 class="sec-title">Being Bobby Brown: <em>Structured Voice</em></h2>
+    <p class="sec-lead">The NBC interview as a formal event — what it offers, what it withholds, and how its architecture determines what can be said inside it.</p>
+    <div class="prose rv">
+      <p>The 2005 NBC interview presents itself as an opportunity for Bobby to speak directly to the public. But the format's constraints are severe, and understanding them requires analyzing the interview as a formal structure rather than simply as a conversation.</p>
+      <p>The key distinction is between <em>theoretical agency</em> and <em>practical agency.</em> Theoretically, the format provides Bobby with a platform — national television, the opportunity for live self-presentation. Practically, the format surrounds that platform with structural conditions Bobby did not set and cannot fully override: the anchor's narration arrives first, the questions determine the terrain, and the editorial decisions about what airs remain with NBC.</p>
+    </div>
+    <div class="anatomy rv d1">
+      <div class="anat-row"><div class="anat-k anchor">Anchor Narration</div><div class="anat-v">The segment opens with the anchor summarizing Bobby's career — its turbulence, its controversies, its public narrative. This narration precedes Bobby's first word. The audience has been given a frame before the subject enters. The frame emphasizes the wound.</div></div>
+      <div class="anat-row"><div class="anat-k frame">Frame Construction</div><div class="anat-v">"Tumultuous career" as the organizing concept. This label selects the dramatic, the conflictual, the narratively convenient. It is factually defensible in the narrow sense while being narratively distorting in the broader one. The selection of which facts to include is itself an argument.</div></div>
+      <div class="anat-row"><div class="anat-k bobby">Bobby's Response</div><div class="anat-v">Bobby speaks confidently, directly, with evident intelligence and dignity. He pushes back where he can, qualifies where necessary. But he is always responding — to the anchor's questions, to the established frame, to the accumulated cultural narrative that preceded him into the room.</div></div>
+      <div class="anat-row"><div class="anat-k bobby">Whitney's Presence</div><div class="anat-v">Whitney Houston's presence is its own analytical layer. The couple's relationship is being consumed as spectacle — their love, their tension, their domestic life made visible for public entertainment. This is celebrity debt being collected: the transparency debt.</div></div>
+      <div class="anat-row"><div class="anat-k edit">Editorial Control</div><div class="anat-v">What ultimately airs is not Bobby's decision. The anchor chooses which segments to run, which questions to prioritize, how to contextualize the Q&A. Bobby's agency exists within these decisions but never over them. This structural condition is invisible in the final broadcast — the format presents itself as dialogue when it is, formally, something more like controlled release.</div></div>
+    </div>
+    <div class="pq rv">
+      <div class="pq-t">"The interview does not deny Bobby a voice. It provides one — but inside a frame it constructed without him. Every response, however confident, is still a response. It is always downstream of the anchor's premise."</div>
+      <div class="pq-a">Project Analysis — Section 04</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONVERSATION -->
+<section id="convo" class="sec">
+  <div class="sec-inner wide">
+    <div class="eyebrow">05 — In Conversation</div>
+    <h2 class="sec-title">Album vs. Interview: <em>The Same Voice</em>, Two Forms</h2>
+    <p class="sec-lead">A direct comparative analysis — moving between the two texts to show what each form allows and forecloses for the same Black subject.</p>
+    <div class="baf rv">
+      <div class="baf-cols">
+        <div class="baf-col-h alb">Candy Girl — The Album (1983)</div>
+        <div class="baf-col-h int">NBC Interview — Bobby Brown (2005)</div>
+      </div>
+      <div class="baf-row">
+        <div class="baf-cell alb"><div class="baf-topic">Who Arrives First</div>The music arrives first. No narrator precedes New Edition. The listener enters the sound directly — mid-desire, mid-feeling, without context or explanation.</div>
+        <div class="baf-cell"><div class="baf-topic">Who Arrives First</div>The anchor arrives first. Bobby's career is narrated before his voice is heard. The frame is established before the subject enters it.</div>
+      </div>
+      <div class="baf-row">
+        <div class="baf-cell alb"><div class="baf-topic">Emotional Range</div>Nine tracks hold joy, desire, loss, camaraderie, reproach, warmth, tenderness, need, and unresolved complexity — none privileged, none required to resolve.</div>
+        <div class="baf-cell"><div class="baf-topic">Emotional Range</div>The format requires legible positions. Questions must be answered. Uncertainty cannot be sustained. The anchor's arc determines the interview's emotional destination.</div>
+      </div>
+      <div class="baf-row">
+        <div class="baf-cell alb"><div class="baf-topic">Authorship & Control</div>Starr wrote the songs, but the performances belong to New Edition. The emotional truth is theirs even when the legal ownership is not.</div>
+        <div class="baf-cell"><div class="baf-topic">Authorship & Control</div>The questions belong to the anchor. Editorial decisions belong to NBC. Bobby's answers exist within these structures, not above them.</div>
+      </div>
+      <div class="baf-row">
+        <div class="baf-cell alb"><div class="baf-topic">Wound / Skin Balance</div>The album holds wound and skin simultaneously — heartbreak alongside joy, uncertainty alongside confidence. Neither privileged. The form does not require the wound to be centered.</div>
+        <div class="baf-cell"><div class="baf-topic">Wound / Skin Balance</div>The frame — "tumultuous career," public struggles — centers the wound. The "new skin" (Bobby as artist, innovator, creator of New Jack Swing) receives less structural attention.</div>
+      </div>
+      <div class="baf-row">
+        <div class="baf-cell alb"><div class="baf-topic">Collective vs. Individual</div>Five voices share the space. The harmonies enact collectivity — no single voice bears the full weight. New Edition as a community, not a specimen.</div>
+        <div class="baf-cell"><div class="baf-topic">Collective vs. Individual</div>Bobby appears alone, extracted from New Edition and the community that produced the group. The interview presents an individual subject for examination.</div>
+      </div>
+      <div class="baf-row">
+        <div class="baf-cell alb"><div class="baf-topic">Bobby as Creator</div>Bobby's vocal presence on the album is origination. The music sets terms; the audience enters them. This is the formal privilege of the first speaker.</div>
+        <div class="baf-cell"><div class="baf-topic">Bobby as Redeemer</div>The interview is a redemption event: Bobby addresses a narrative already established. The redeemer's position concedes that the prosecutor's narrative is the one that matters.</div>
+      </div>
+    </div>
+    <div class="prose rv">
+      <p><em>Candy Girl</em> gave New Edition something the interview never could: <strong>the right to be unresolved.</strong> The right to hold complexity without filing a story about it. The right to be public without being fully legible. For Black artists operating in a culture that consistently reduces Black public life to legible narratives, the album's formal permission to exist in unresolved complexity is a form of dignity the interview format structurally cannot provide.</p>
+    </div>
+  </div>
+</section>
+
+<!-- BLACK LOVE -->
+<section id="love" class="sec">
+  <div class="sec-inner wide">
+    <div class="eyebrow">06 — Black Love</div>
+    <h2 class="sec-title">Love as <em>Subject and Spectacle</em></h2>
+    <p class="sec-lead">Black romantic love appears in both texts — as the album's central theme and as the organizing spectacle of the interview. What each form does with love reveals what each form does to Black subjects.</p>
+    <div class="prose rv">
+      <p><em>Candy Girl</em> is, on its surface, a love album. Eight of its nine tracks are organized around desire, devotion, heartbreak, and the complexity of young romantic feeling. But Black love in the album is not presented as spectacle — it is not performed for an outside gaze. It is the subject matter, rendered with full emotional texture. The album grants Black romantic experience the same weight and complexity that mainstream culture routinely reserved for white romantic experience.</p>
+      <p>In the NBC interview, Black love appears differently — as the organizing spectacle around which the interview is partly structured. Bobby and Whitney's relationship is the backdrop against which his career is assessed. Their love is being consumed as entertainment, processed through the celebrity debt framework into a form of transparency the audience claims as a right.</p>
+    </div>
+    <div class="love-grid rv d1">
+      <div class="love-card alb">
+        <div class="love-card-l">Candy Girl — Love as Subject</div>
+        <div class="love-card-h">Black Romantic Experience Without the Outside Gaze</div>
+        <div class="love-card-b">The album's love songs do not perform Black romantic experience for consumption — they inhabit it. Tresvant's "Candy Girl," the group's collective romantic yearning, the harmonies: these are not translations of Black feeling into a mainstream idiom. They are the feeling itself, presented on its own terms, trusting the listener to enter rather than observe. This is a form of dignity that the album's format makes possible and the interview's format systematically undermines.</div>
+      </div>
+      <div class="love-card int">
+        <div class="love-card-l">NBC Interview — Love as Spectacle</div>
+        <div class="love-card-h">Bobby & Whitney Under the Celebrity Gaze</div>
+        <div class="love-card-b">By 2005, Bobby and Whitney's relationship had been processed through years of tabloid coverage and cultural mythmaking. The NBC interview services the transparency debt: it offers the audience access to the interior of a famous Black couple's relationship. But this access is mediated, framed, and organized by the anchor's questions. Black love here is not a subject — it is a commodity being exchanged between celebrity and public as part of the celebrity debt economy.</div>
+      </div>
+    </div>
+    <div class="note rv">
+      <div class="note-l">On Racial Icons — Diana Ross Connection</div>
+      <div class="note-b">Sewell's analysis of Diana Ross illuminates the Bobby/Whitney dynamic: Black music celebrity and its relationship to sexual desirability and perceptions of Black excess. The condemnation of Black romantic life as excessive or transgressive has a long history in American media. The framing of Bobby and Whitney's relationship — in tabloids, in the interview, in the reality show — participates in this history even when it presents itself as simply reporting facts.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ICONICITY -->
+<section id="icon" class="sec">
+  <div class="sec-inner wide">
+    <div class="eyebrow">07 — Agency & Iconicity</div>
+    <h2 class="sec-title">The <em>Double Bind</em> of Black Icons</h2>
+    <p class="sec-lead">Drawing on Robin Boylorn Sewell's <em>On Racial Icons</em> — four case studies that illuminate the structural dynamics of Black iconicity and their application to New Edition and Bobby Brown.</p>
+    <div class="prose rv">
+      <p>Black celebrities occupy a peculiar double position: they stand simultaneously as testament to and contrast from the communities they represent. Their success is taken as evidence that individual achievement is possible; their failures as confirmation of community pathology. They are both more than individuals and less than full persons — icons rather than people, and the iconicity is constructed by forces largely outside their control.</p>
+    </div>
+    <div class="icon-grid rv d1">
+      <div class="icon-card trayvon">
+        <div class="icon-sub">Trayvon Martin</div>
+        <div class="icon-type">Imposed Iconicity Without Consent</div>
+        <div class="icon-card-body">Martin's case illustrates the darkest version of this project's argument: <strong>iconicity can be imposed on someone entirely without their participation.</strong> The narrative constructed around Martin — what his death "meant," who he represented — was built without him and after him. Bobby Brown's pre-framed interview is a milder version of the same structural phenomenon: a narrative constructed around a person before they can speak.</div>
+      </div>
+      <div class="icon-card obama">
+        <div class="icon-sub">Barack Obama</div>
+        <div class="icon-type">Proactive Image Management vs. Negative Backdrop</div>
+        <div class="icon-card-body">Obama's section addresses the ethics of Black public figures who <em>do</em> have resources attempting to frame their own image positively — whether to challenge prolific negative images or simply to present themselves favorably. <strong>Bobby Brown's interview is a lower-resource version of the same project:</strong> appearing in media to assert a positive self-image against the backdrop of an accumulated negative narrative. Obama had more structural leverage than Bobby did in 2005.</div>
+      </div>
+      <div class="icon-card diana">
+        <div class="icon-sub">Diana Ross</div>
+        <div class="icon-type">Black Music Celebrity & Perceptions of Excess</div>
+        <div class="icon-card-body">Ross's case illuminates the specific dynamics of Black music celebrity in relation to the racialized condemnation of Black excess. <strong>The framing of Bobby Brown as "excessive" — reckless, corrupting, transgressive</strong> — follows the same cultural logic that Sewell traces through Ross's career. Black artists who exceed the terms of acceptable public behavior face a condemnation that is racially inflected even when it presents itself as purely moral.</div>
+      </div>
+      <div class="icon-card lebron">
+        <div class="icon-sub">LeBron James & Serena Williams</div>
+        <div class="icon-type">Spectacle as Platform</div>
+        <div class="icon-card-body">The LeBron/Serena section draws parallels between athletic spectacle and the physical nature of slavery while showing how James and Williams learn to <em>use</em> spectacle as platform. <strong>New Edition in 1983 were spectacle</strong> — five Black teenagers performing for a national audience. The question is whether they had any leverage over what that spectacle communicated, and what the album versus the interview reveals about the difference between being used as spectacle and using spectacle as a platform.</div>
+      </div>
+    </div>
+    <div class="spectrum rv">
+      <div class="spec-l">Narrative Control Spectrum</div>
+      <div class="spec-bar"></div>
+      <div class="spec-ends"><span>Minimum Control</span><span>Maximum Control</span></div>
+      <div class="spec-pins">
+        <div class="spec-pin">
+          <div class="sp-dot" style="background:var(--terracotta)"></div>
+          <div class="sp-name">NBC Interview 2005</div>
+          <div class="sp-desc">Anchor controls framing, question set, and editorial decisions. Bobby responds inside a pre-built interpretation. Theoretical voice, limited practical agency.</div>
+        </div>
+        <div class="spec-pin">
+          <div class="sp-dot" style="background:#b0906a"></div>
+          <div class="sp-name">Candy Girl 1983</div>
+          <div class="sp-desc">External authorship (Starr), but performance belongs to New Edition. Emotional truth is theirs. The form offers interpretive openness and the right to be unresolved.</div>
+        </div>
+        <div class="spec-pin">
+          <div class="sp-dot" style="background:var(--sage)"></div>
+          <div class="sp-name">Ideal Autonomy</div>
+          <div class="sp-desc">Full creative ownership: writing, production, distribution, image control. A theoretical horizon neither text fully occupies.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BLIGHT -->
+<section id="blight" class="sec">
+  <div class="sec-inner wide">
+    <div class="eyebrow">08 — Social Status & Career Standing</div>
+    <h2 class="sec-title">Black as <em>Blight</em> — The Media Pathology Narrative</h2>
+    <p class="sec-lead">How the framing of Bobby Brown's "tumultuous career" participates in a broader cultural pattern of reading Black public failure as confirmation of a thesis about Black life itself.</p>
+    <div class="prose rv">
+      <p>"Black as blight" names a specific ideological formation in American media: the tendency to read the struggles and failures of Black public figures not as individual events but as confirmation of a broader thesis about Black life. This formation operates through selection — through the editorial decision to emphasize certain facts and omit others — and through framing: the vocabulary used, the contexts invoked, the moral weight assigned.</p>
+      <p>Bobby Brown's media narrative by 2005 was organized around excess and decline. His arrests, his public conflicts, the cultural belief that he had "corrupted" Whitney Houston constructed a portrait of a Black man as agent of his own destruction. This portrait was not fabricated from whole cloth. But <strong>the selection of which facts to center, and the frame through which those facts were interpreted, was itself an argument: that Bobby Brown's story confirmed something about Black masculinity or Black life.</strong></p>
+    </div>
+    <div class="blight-list rv d1">
+      <div class="blight-item"><div class="blight-n">1</div><div class="blight-c"><div class="blight-cl">The Mechanism: Selection</div><div class="blight-ct">The NBC interview's pre-segment narration selects "tumultuous career" as the organizing descriptor. The extraordinary creative achievement of the New Jack Swing era, the genuine artistic innovation of Bobby's solo career — these receive less structural attention than his conflicts and struggles.</div></div></div>
+      <div class="blight-item"><div class="blight-n">2</div><div class="blight-c"><div class="blight-cl">The Mechanism: Framing</div><div class="blight-ct">The framing of Bobby as the man who "corrupted" Whitney Houston assigns him a specific role in a morality play organized around Black excess and decline. This framing was racially inflected even when it did not announce itself as such: it drew on longstanding cultural assumptions about Black masculine destructiveness.</div></div></div>
+      <div class="blight-item"><div class="blight-n">3</div><div class="blight-c"><div class="blight-cl">The Mechanism: Generalization</div><div class="blight-ct">Individual failures attributed to Black public figures are often treated as evidence of a general pattern. Bobby Brown's struggles were not simply his own — in the media's frame, they were symptomatic of something broader. This generalization is asymmetrically applied: white celebrities' failures tend to be read as individual; Black celebrities' as representative.</div></div></div>
+      <div class="blight-item"><div class="blight-n">4</div><div class="blight-c"><div class="blight-cl">The Counter: What the Album Refuses</div><div class="blight-ct">Candy Girl refuses the "Black as blight" frame entirely — not because it is oppositional, but because it precedes the frame. In 1983, Bobby Brown is not yet a site of cultural anxiety about Black excess. He is a teenager from Roxbury singing about love. The album's formal position outside the media machinery of celebrity pathology is one of its most analytically important features.</div></div></div>
+    </div>
+    <div class="pq rv">
+      <div class="pq-t">"Factual accuracy is not the same as truth. The selection of which accurate facts to center, and the frame through which those facts are interpreted, is itself an act of meaning-making that can work for or against empathy and understanding in Black stories."</div>
+      <div class="pq-a">Course Connection — ENGL 2650 Framework</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROFILES -->
+<section id="profiles" class="sec">
+  <div class="sec-inner wide">
+    <div class="eyebrow">09 — Member Profiles</div>
+    <h2 class="sec-title">The Five — and <em>Their Trajectories</em></h2>
+    <p class="sec-lead">Brief profiles of all New Edition members — each trajectory illustrating a different relationship to the celebrity debt framework and the group's collective iconicity.</p>
+    <div class="prof-grid rv">
+      <div class="prof-card ralph">
+        <div class="prof-top">
+          <div class="prof-init">R</div>
+          <div class="prof-name">Ralph Tresvant</div>
+          <div class="prof-dob">b. May 15, 1968 · Roxbury, Boston</div>
+          <div class="prof-role">Lead Vocalist</div>
+        </div>
+        <div class="prof-body">
+          <div class="prof-bio">Tresvant's falsetto was New Edition's emotional center. His lead on "Candy Girl" and "Can You Stand the Rain" established the template for 1990s R&B balladry. Quiet by temperament, he remained most consistently associated with the group's collective identity.</div>
+          <div class="prof-solo-l">Solo Career</div>
+          <div class="prof-solo-t">His 1990 self-titled debut produced "Sensitivity," a top-five hit. He maintained a lower public profile than Brown, navigating celebrity debt by limiting disclosure rather than offering the transparency the tabloid press demanded. A different debt-payment strategy: productivity without exposure.</div>
+        </div>
+      </div>
+      <div class="prof-card bobby">
+        <div class="prof-top">
+          <div class="prof-init">B</div>
+          <div class="prof-name">Bobby Brown</div>
+          <div class="prof-dob">b. February 5, 1969 · Roxbury, Boston</div>
+          <div class="prof-role">Vocalist / Dancer — Central Figure</div>
+        </div>
+        <div class="prof-body">
+          <div class="prof-bio">The project's primary analytical subject. Brown's departure from New Edition in 1986, his invention of New Jack Swing with Teddy Riley, and his marriage to Whitney Houston each represent a different chapter in the negotiation between Black artistic agency and media co-optation.</div>
+          <div class="prof-solo-l">See Extended Profile Below</div>
+          <div class="prof-solo-t">The full Bobby Brown analysis — four career phases, creator vs. redeemer, and the 2005 interview as the site where these forces converge — appears in the extended section below.</div>
+        </div>
+      </div>
+      <div class="prof-card ronnie">
+        <div class="prof-top">
+          <div class="prof-init">R</div>
+          <div class="prof-name">Ronnie DeVoe</div>
+          <div class="prof-dob">b. November 17, 1967 · Roxbury, Boston</div>
+          <div class="prof-role">Vocalist</div>
+        </div>
+        <div class="prof-body">
+          <div class="prof-bio">DeVoe, Bell, and Bivins formed Bell Biv DeVoe (BBD) in 1990, producing <em>Poison</em> — one of the defining albums of the New Jack Swing era. BBD represented a collectively-managed exit from New Edition's more constrained commercial identity: harder-edged, deliberately not the safe crossover product.</div>
+          <div class="prof-solo-l">Bell Biv DeVoe</div>
+          <div class="prof-solo-t">"Poison" (1990) sold over one million copies. Their public image was collectively managed — no single member became a tabloid target, distributing the celebrity debt load across three people rather than concentrating it on one. A different structural solution to the same problem.</div>
+        </div>
+      </div>
+      <div class="prof-card ricky">
+        <div class="prof-top">
+          <div class="prof-init">R</div>
+          <div class="prof-name">Ricky Bell</div>
+          <div class="prof-dob">b. September 18, 1967 · Roxbury, Boston</div>
+          <div class="prof-role">Vocalist</div>
+        </div>
+        <div class="prof-body">
+          <div class="prof-bio">Bell's voice anchored BBD's harmonic structure and provided a tonal bridge between New Edition's polished sound and BBD's rawer aesthetic. His solo work — including <em>Ricky Bell</em> (1993) — positioned him as a capable solo artist, though he remained most associated with the group context.</div>
+          <div class="prof-solo-l">Post-NE Career</div>
+          <div class="prof-solo-t">Bell's arc illustrates one resolution of the celebrity debt dilemma: remain associated with group contexts rather than pursuing an individual public profile that would invite individual scrutiny. The group structure distributes both the creative labor and the celebrity debt.</div>
+        </div>
+      </div>
+      <div class="prof-card michael">
+        <div class="prof-top">
+          <div class="prof-init">M</div>
+          <div class="prof-name">Michael Bivins</div>
+          <div class="prof-dob">b. August 10, 1968 · Roxbury, Boston</div>
+          <div class="prof-role">Vocalist / Producer</div>
+        </div>
+        <div class="prof-body">
+          <div class="prof-bio">Bivins is the group's most significant figure in terms of structural dynamics. His transition from performer to manager and producer — signing Boyz II Men and Another Bad Creation — represents the most direct exercise of agency over the system New Edition had navigated as artists.</div>
+          <div class="prof-solo-l">Producer / Executive Career</div>
+          <div class="prof-solo-t">Bivins' move behind the scenes is analytically significant: it represents a Black artist attempting to occupy the position of power (producer, executive) rather than only the position of labor (performer). His work with Boyz II Men — who explicitly inherited the New Edition template — closes the loop on the mimesis chain the project traces.</div>
+        </div>
+      </div>
+      <div class="prof-card johnny">
+        <div class="prof-top">
+          <div class="prof-init">J</div>
+          <div class="prof-name">Johnny Gill</div>
+          <div class="prof-dob">b. May 22, 1966 · Washington, D.C.</div>
+          <div class="prof-role">Vocalist (joined 1987)</div>
+        </div>
+        <div class="prof-body">
+          <div class="prof-bio">Gill joined New Edition in 1987 following Bobby Brown's departure, bringing a more gospel-rooted vocal style. His presence complicates the "New Edition" icon: the brand was not entirely synonymous with any fixed membership. The iconicity outlasted the personnel.</div>
+          <div class="prof-solo-l">Solo Career</div>
+          <div class="prof-solo-t">Gill's 1990 self-titled album (executive-produced by Teddy Riley and Jimmy Jam & Terry Lewis) was a commercial and critical success. His career illustrates the power of the New Edition brand as launching platform — he entered as a replacement and emerged as a credible solo artist. The iconicity was transferable.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bobby-deep rv">
+      <div class="bobby-deep-h">Bobby Brown — Extended Profile</div>
+      <div class="bobby-deep-s">Creator, redeemer, icon, spectacle — and the question of which of these he was allowed to be when.</div>
+      <div class="prose">
+        <p>Bobby Brown's trajectory is the analytical heart of this project — not because he is the most important member of New Edition artistically, but because his career most clearly maps the dynamics the project is tracing. He is the member who left, who built something genuinely new, who married into one of the biggest celebrity marriages in pop history, who became a tabloid narrative, and who sat down in front of the NBC camera in 2005 to account for himself.</p>
+        <p><strong>Phase one: The New Edition years (1983–1986).</strong> Bobby was the group's most physically dynamic performer — his dancing set the choreographic standard and established a stage presence that exceeded the music's emotional content. He was also reputedly the most commercially ambitious member, which contributed to internal tensions leading to his departure. The industry gave him little chance of solo success.</p>
+        <p><strong>Phase two: The creative peak (1988–1992).</strong> "Don't Be Cruel" (1988), co-produced with Teddy Riley, is one of the defining albums of the decade. It invented New Jack Swing — a genre that fused hip-hop production aesthetics with R&B vocal performance — and demonstrated that Bobby's instincts about his own artistic direction had been right. He was not following a trend. He was making one. <em>This is the period in which Bobby Brown was unambiguously a creator — setting terms, not responding to them.</em></p>
+        <p><strong>Phase three: The marriage and the tabloid years (1992–2005).</strong> His 1992 marriage to Whitney Houston changed the terms of his celebrity in ways that neither of them fully controlled. The marriage became the organizing spectacle of both their public lives. Bobby's artistic achievements during this period were largely overshadowed by the relationship's tabloid coverage.</p>
+        <p><strong>Phase four: The NBC interview (2005).</strong> The interview is the site where all of these phases converge. Bobby appears not primarily as an artist but as a celebrity who owes the public an accounting. <strong>He is the redeemer in this moment, not the creator.</strong> And the form of the interview — the anchor's framing, the prepared questions — ensures that his redemption, however confident, is always happening inside someone else's terms.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOURCES -->
+<section id="sources" class="sec">
+  <div class="sec-inner wide">
+    <div class="eyebrow">10 — Sources & Research</div>
+    <h2 class="sec-title">12 Sources — <em>Annotated</em></h2>
+    <p class="sec-lead">Primary texts and independent research grounding the project's analytical claims.</p>
+    <div class="source-list">
+      <div class="src rv"><div class="src-n">01</div><div class="src-c"><div class="src-type">Primary Source — Album</div><div class="src-cite">New Edition. <em>Candy Girl.</em> Streetwise Records, 1983. Produced by Maurice Starr.</div><div class="src-ann">The project's first primary text. Analyzed across Sections 03 and 05 through close readings of "Candy Girl," "Should Have Never Told Me," and "Is This the End." The songs were written by Starr, but the emotional truth of the record belongs to the performers.</div></div></div>
+      <div class="src rv d1"><div class="src-n">02</div><div class="src-c"><div class="src-type">Primary Source — Interview</div><div class="src-cite">Brown, Bobby and Houston, Whitney. <em>Being Bobby Brown — NBC News Report and Interview.</em> NBC, 2005. Archived: The Whitney Houston Platinum Club, YouTube.</div><div class="src-ann">The project's second primary text. Analyzed as a formal structure in Section 04, with comparative analysis throughout Section 05. The interview's pre-framing, question structure, and editorial logic are the primary objects of analysis.</div></div></div>
+      <div class="src rv d2"><div class="src-n">03</div><div class="src-c"><div class="src-type">Book — Theoretical Framework</div><div class="src-cite">Sewell, Robin Boylorn. <em>On Racial Icons: Blackness and the Public Imagination.</em> Rutgers University Press, 2015.</div><div class="src-ann">The project's primary theoretical framework. Four case studies — Trayvon Martin (imposed iconicity), Obama (proactive image management), Diana Ross (Black music celebrity and excess), LeBron and Serena (spectacle as platform) — each illuminate a different dimension of how Black iconicity is constructed, contested, and exploited. Applied throughout Section 07.</div></div></div>
+      <div class="src rv"><div class="src-n">04</div><div class="src-c"><div class="src-type">Book — Music Industry History</div><div class="src-cite">George, Nelson. <em>The Death of Rhythm & Blues.</em> Pantheon Books, 1988.</div><div class="src-ann">George's analysis of Black music production from the Motown era through the 1980s is essential for contextualizing New Edition's specific position within the industry. His account of the economics of Black musical labor provides the historical grounding for the project's claims about Streetwise Records and Maurice Starr.</div></div></div>
+      <div class="src rv d1"><div class="src-n">05</div><div class="src-c"><div class="src-type">Essay — Cultural Theory</div><div class="src-cite">Hall, Stuart. "What is this 'Black' in Black Popular Culture?" <em>Black Popular Culture,</em> ed. Gina Dent. Bay Press, 1992.</div><div class="src-ann">Hall's foundational essay provides the theoretical basis for Section 06's analysis of "the Black look" — the ways Black visual self-presentation produces meaning that can supplement, exceed, or contradict the official narrative. Applied to New Edition's visual identity and Bobby Brown's evolving aesthetic.</div></div></div>
+      <div class="src rv d2"><div class="src-n">06</div><div class="src-c"><div class="src-type">Book — Post-Soul Aesthetics</div><div class="src-cite">Neal, Mark Anthony. <em>Soul Babies: Black Popular Culture and the Post-Soul Aesthetic.</em> Routledge, 2002.</div><div class="src-ann">Neal's analysis of post-soul Black masculinity and its representation in popular media is directly applicable to Bobby Brown's solo career and the interview. The concept of the "post-soul aesthetic" provides context for understanding New Edition's historical position and the specific cultural expectations placed on their public image.</div></div></div>
+      <div class="src rv"><div class="src-n">07</div><div class="src-c"><div class="src-type">Book — Black Sexuality & Media</div><div class="src-cite">Collins, Patricia Hill. <em>Black Sexual Politics: African Americans, Gender, and the New Racism.</em> Routledge, 2004.</div><div class="src-ann">Collins' analysis of the racialized surveillance of Black celebrity bodies is applied in Section 06 (Black Love) and Section 08 (Black as Blight). Her framework illuminates why the framing of Bobby Brown as "corrupting" Whitney Houston carried specific racial weight beyond its surface meaning.</div></div></div>
+      <div class="src rv d1"><div class="src-n">08</div><div class="src-c"><div class="src-type">Book — Narrative Recovery</div><div class="src-cite">Hartman, Saidiya. <em>Wayward Lives, Beautiful Experiments.</em> W.W. Norton, 2019.</div><div class="src-ann">Hartman's methodology — recovering Black narrative from institutional framing, restoring the "new skin" that archival and media records systematically obscure — provides the theoretical basis for the project's wound/skin framework. Her argument that institutional documents center the wound at the expense of the full life is directly applicable to the NBC interview's construction of Bobby Brown's public narrative.</div></div></div>
+      <div class="src rv d2"><div class="src-n">09</div><div class="src-c"><div class="src-type">Book — Media Studies</div><div class="src-cite">Entman, Robert M. and Andrew Rojecki. <em>The Black Image in the White Mind: Media and Race in America.</em> University of Chicago Press, 2000.</div><div class="src-ann">Entman and Rojecki's empirical analysis of how American mainstream media frames Black subjects provides the scholarly grounding for Section 08's argument about the "Black as blight" narrative. Their documentation of structural disadvantages facing Black subjects in journalism — not through individual bias but through systematic framing conventions — supports the project's claim that the interview's limits are formal rather than personal.</div></div></div>
+      <div class="src rv"><div class="src-n">10</div><div class="src-c"><div class="src-type">Book — Black Music & Agency</div><div class="src-cite">Rose, Tricia. <em>Black Noise: Rap Music and Black Culture in Contemporary America.</em> Wesleyan University Press, 1994.</div><div class="src-ann">Rose's analysis of the relationship between Black popular music production, agency, and structural constraint provides context for understanding New Edition's position within the 1980s music industry. Her argument that Black popular music simultaneously reflects and resists the conditions of its production is directly applicable to the tension between Starr's authorship and New Edition's performance on Candy Girl.</div></div></div>
+      <div class="src rv d1"><div class="src-n">11</div><div class="src-c"><div class="src-type">Book — Black Masculinity</div><div class="src-cite">hooks, bell. <em>We Real Cool: Black Men and Masculinity.</em> Routledge, 2004.</div><div class="src-ann">hooks' analysis of Black masculine identity and its public representation — the cultural expectations placed on Black men, the specific forms of scrutiny to which they are subjected, and the limited range of images available for Black masculine self-presentation — provides essential context for reading Bobby Brown's presence in the interview and the cultural meaning assigned to his career's arc.</div></div></div>
+      <div class="src rv d2"><div class="src-n">12</div><div class="src-c"><div class="src-type">Book — Cultural Appropriation</div><div class="src-cite">Lipsitz, George. <em>Dangerous Crossroads: Popular Music, Postmodernism, and the Poetics of Place.</em> Verso, 1994.</div><div class="src-ann">Lipsitz's analysis of cultural mimesis — how musical forms propagate across communities with the form traveling while the credit and capital remain behind — provides the theoretical grounding for the project's analysis of the New Edition-to-NKOTB mimesis chain. His work on place and community also contextualizes the importance of Roxbury as the geographic and cultural origin of New Edition's sound.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="ft-l">Group Members</div>
+    <div class="ft-name">Obinna Njoku</div><div class="ft-sub">ENGL 2650 · Cornell University</div>
+    <div class="ft-name">Trenton Banks</div><div class="ft-sub">ENGL 2650 · Cornell University</div>
+    <div class="ft-name">Wyatt Tamamoto</div><div class="ft-sub">ENGL 2650 · Cornell University</div>
+  </div>
+  <div>
+    <div class="ft-l">Course</div>
+    <div class="ft-text">ENGL 2650: Introduction to African American Literature<br>Dr. Chelsea M. Frazier<br>Cornell University · Spring 2025<br><br>Digital Humanities Final Project<br>Submitted via Canvas Project Board</div>
+  </div>
+  <div>
+    <div class="ft-l">Project</div>
+    <div class="ft-text">This project analyzes how biographical narrative formation operates differently in an artist's music than in subsequent television media portrayals, using New Edition's <em>Candy Girl</em> (1983) and Bobby Brown's NBC interview (2005) as primary texts. 12 sources. 10 sections. One argument: the form through which Black stories travel is never politically neutral.</div>
+  </div>
+</footer>
+<div class="ft-bar">
+  <span class="ft-copy">© 2025 — Njoku · Banks · Tamamoto · ENGL 2650 · Cornell University</span>
+  <span class="ft-copy">Who Tells the Story?</span>
+</div>
+
+</div><!-- /main -->
+
+<script>
+/* CURSOR */
+const C = document.getElementById('cur');
+document.addEventListener('mousemove', e => { C.style.left = e.clientX + 'px'; C.style.top = e.clientY + 'px'; });
+document.querySelectorAll('a,button,.track,.prof-card,.src,.baf-row,.icon-card').forEach(el => {
+  el.addEventListener('mouseenter', () => C.classList.add('big'));
+  el.addEventListener('mouseleave', () => C.classList.remove('big'));
+});
+
+/* LOADER */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('ldr').classList.add('out');
+    setTimeout(() => { const l = document.getElementById('ldr'); if (l) l.remove(); }, 800);
+  }, 1800);
+});
+
+/* PROGRESS */
+window.addEventListener('scroll', () => {
+  const pct = window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100;
+  document.getElementById('prog').style.width = pct + '%';
+  updateActiveNav();
+}, { passive: true });
+
+/* NAV ACTIVE */
+const ids = ['hero','intro','origin','album','interview','convo','love','icon','blight','profiles','sources'];
+function updateActiveNav() {
+  const y = window.scrollY + 140;
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const link = document.querySelector(`.nav-link[href="#${id}"]`);
+    if (!link) return;
+    if (y >= el.offsetTop && y < el.offsetTop + el.offsetHeight) link.classList.add('on');
+    else link.classList.remove('on');
+  });
+}
+
+/* MOBILE NAV */
+function toggleNav() {
+  document.getElementById('nav').classList.toggle('open');
+  document.getElementById('burger').classList.toggle('x');
+}
+document.querySelectorAll('.nav-link').forEach(l => l.addEventListener('click', () => {
+  if (window.innerWidth < 1080) { document.getElementById('nav').classList.remove('open'); document.getElementById('burger').classList.remove('x'); }
+}));
+
+/* SMOOTH SCROLL */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const t = document.getElementById(a.getAttribute('href').slice(1));
+    if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+
+/* REVEAL */
+const ro = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); } });
+}, { threshold: 0.1 });
+document.querySelectorAll('.rv').forEach(el => ro.observe(el));
+</script>
+</body>
+</html>
